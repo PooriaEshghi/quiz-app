@@ -94,5 +94,8 @@ replay_pid*
 # ----- Accidental root build metadata -----
 /META-INF/
 
+# ----- Docs locali (roadmap, changelog, Postman) — non versionare -----
+/docs/
+
 # ----- Tooling noise (optional local hooks) -----
 .github/modernize/
