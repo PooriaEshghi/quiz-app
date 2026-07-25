@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: spring-boot-rest
+  # Profile "local" carica application-local.yaml (secret OAuth, gitignored).
+  # Override: SPRING_PROFILES_ACTIVE o --spring.profiles.active=
+  profiles:
+    active: local
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 15MB
+  # PostgreSQL + pgvector (estensione vector). In locale:
+  #   docker compose up -d postgres
+  # (immagine pgvector/pgvector:pg16 su porta 5433)
+  datasource:
+    url: jdbc:postgresql://localhost:5433/hibproject
+    username: postgres
+    password: pooria84
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  # Redis Stack (vector search). Locale:
+  #   docker compose up -d redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  ai:
+    model:
+      chat: ollama
+      embedding: ollama
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: llama3.2:3b
+          temperature: 0.7
+      # nomic-embed-text → vettori da 768 dim (pgvector + Redis)
+      # pull: ollama pull nomic-embed-text
+      embedding:
+        options:
+          model: nomic-embed-text
+    vectorstore:
+      redis:
+        # Crea indice RediSearch al primo avvio (HNSW + COSINE)
+        initialize-schema: true
+        index-name: student-index
+        prefix: "student:"
+
+# Backend vettori studenti: pgvector | redis | both
+# - pgvector: solo PostgreSQL (default: app parte senza Redis)
+# - redis:    solo Redis Stack → docker compose up -d redis
+# - both:     dual-write; search su Redis con fallback pgvector
+app:
+  student-vector:
+    backend: ${STUDENT_VECTOR_BACKEND:pgvector}
+  # Speech-to-Text locale (niente OpenAI).
+  # Avvio Whisper: docker compose up -d whisper
+  speech:
+    whisper-base-url: ${WHISPER_BASE_URL:http://localhost:9000}
+    language: it
+    timeout-seconds: 180
+    max-file-bytes: 15728640
+
+# Config JWT a livello radice → si legge come ${jwt.secret} / ${jwt.expiration-ms}
+jwt:
+  secret: "CAMBIA-QUESTO-CON-UNA-STRINGA-LUNGA-ALMENO-32-CARATTERI!!"
+  expiration-ms: 3600000 # 1 ora
+
+# OAuth Google — client-id è pubblico; client-secret SOLO da env o profile local
+# (vedi application-local.yaml, non versionare il secret).
+oauth:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:681687846319-vdbkircqqpb4fj7vugljimev5b0g317a.apps.googleusercontent.com}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:3000/oauth/callback}
+    auth-uri: https://accounts.google.com/o/oauth2/v2/auth
+    token-uri: https://oauth2.googleapis.com/token
+    userinfo-uri: https://www.googleapis.com/oauth2/v3/userinfo
+    scope: openid email profile

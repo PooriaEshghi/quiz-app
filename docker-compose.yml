@@ -1,0 +1,117 @@
+# docker-compose.yml
+#
+# - postgres: PostgreSQL + pgvector
+# - redis:    Redis Stack (vector search / RediSearch)
+# - whisper:  Speech-to-Text locale (ASR) — nessuna OpenAI key
+# - app + frontend
+#
+# Solo STT:
+#   docker compose up -d whisper
+#
+# Solo infra locale tipica:
+#   docker compose up -d redis whisper
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL + pgvector
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: hibproject-pgvector
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: hibproject
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pooria84
+    volumes:
+      - hibproject_pgdata:/var/lib/postgresql/data
+      # Crea DB quizapp al primo bootstrap del volume (microservizi/quizapp)
+      - ./docker/postgres/init-quizapp.sql:/docker-entrypoint-initdb.d/02-quizapp.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hibproject"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Redis Stack = Redis + RediSearch (vector KNN/HNSW)
+  # UI Insight: http://localhost:8001
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis/redis-stack:latest
+    container_name: hibproject-redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - hibproject_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Whisper ASR (Speech-to-Text locale, modello base — CPU)
+  # API: POST http://localhost:9000/asr  (multipart audio_file)
+  # Primo avvio: scarica il modello (può richiedere alcuni minuti)
+  # ---------------------------------------------------------------------------
+  whisper:
+    image: onerahmet/openai-whisper-asr-webservice:latest
+    container_name: hibproject-whisper
+    ports:
+      - "9000:9000"
+    environment:
+      ASR_MODEL: base
+      ASR_ENGINE: openai_whisper
+    # Per GPU NVIDIA (se disponibile):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - capabilities: [gpu]
+
+  # ---------------------------------------------------------------------------
+  # BACKEND Spring Boot
+  # ---------------------------------------------------------------------------
+  app:
+    build:
+      context: ./spring-boot-rest
+      dockerfile: Dockerfile
+    container_name: app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/hibproject"
+      SPRING_DATASOURCE_USERNAME: "postgres"
+      SPRING_DATASOURCE_PASSWORD: "pooria84"
+      SPRING_DATA_REDIS_HOST: "redis"
+      SPRING_DATA_REDIS_PORT: "6379"
+      WHISPER_BASE_URL: "http://whisper:9000"
+      STUDENT_VECTOR_BACKEND: "both"
+      SPRING_PROFILES_ACTIVE: "docker"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      whisper:
+        condition: service_started
+
+  # ---------------------------------------------------------------------------
+  # FRONTEND React (build di produzione servita da Nginx)
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./JOBPORTAL-1
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - app
+
+volumes:
+  hibproject_pgdata:
+  hibproject_redis:

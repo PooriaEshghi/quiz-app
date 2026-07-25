@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "SOAP demo - spring-boot-rest",
+    "_postman_id": "b1a9c0de-50a9-4d2e-9b7e-soapdemo0001",
+    "description": "Test locali della demo SOAP (finto InfoCamere).\n\nEndpoint SOAP unico: POST {{baseUrl}}/ws/ProtocolloSUAPWS (smista per elemento radice: richiestaIscrizione | notificaPratica).\nTrigger REST comodi: GET /soap-test, /soap-test/notifica, /soap-test/ricevuta.\n\nNamespace: http://demo.infocamere.local/  (root qualificato, elementi figli NON qualificati).\nSOAP 1.1 => Content-Type: text/xml. Risposta con allegato = multipart/related (SwA), CID che lega body e allegato.\ncodiceFiscale=ERRORE simula un errore applicativo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "SOAP diretto",
+      "item": [
+        {
+          "name": "richiestaIscrizione (valido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soapenv:Body>\n    <ric:richiestaIscrizione xmlns:ric=\"http://demo.infocamere.local/\">\n      <codiceFiscale>RSSMRA80A01H501U</codiceFiscale>\n    </ric:richiestaIscrizione>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ws/ProtocolloSUAPWS",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "ws", "ProtocolloSUAPWS" ]
+            },
+            "description": "Risposta multipart/related: envelope (esito 0, dati impresa, visuraHref=cid:...) + allegato visura PDF con Content-ID uguale al cid."
+          }
+        },
+        {
+          "name": "richiestaIscrizione (errore)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soapenv:Body>\n    <ric:richiestaIscrizione xmlns:ric=\"http://demo.infocamere.local/\">\n      <codiceFiscale>ERRORE</codiceFiscale>\n    </ric:richiestaIscrizione>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ws/ProtocolloSUAPWS",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "ws", "ProtocolloSUAPWS" ]
+            },
+            "description": "Risposta text/xml semplice con esitoRichiesta=99 e dettaglioEsito, nessun allegato."
+          }
+        },
+        {
+          "name": "notificaPratica (valido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soapenv:Body>\n    <n:notificaPratica xmlns:n=\"http://demo.infocamere.local/\">\n      <codiceFiscale>RSSMRA80A01H501U</codiceFiscale>\n      <denominazione>ACME Cinema S.r.l.</denominazione>\n      <tipoPratica>SCIA apertura sala cinematografica</tipoPratica>\n      <nomeFileDocumento>modello.pdf</nomeFileDocumento>\n      <documento>JVBERi0xLjQgZG9jdW1lbnRvIGRlbW8=</documento>\n    </n:notificaPratica>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ws/ProtocolloSUAPWS",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "ws", "ProtocolloSUAPWS" ]
+            },
+            "description": "Invio pratica alla Camera di Commercio. <documento> e' il file in base64 (qui '%PDF-1.4 documento demo'). Risposta multipart: envelope (protocollo, ricevutaHref=cid:...) + ricevuta PDF con Content-ID uguale al cid."
+          }
+        },
+        {
+          "name": "notificaPratica (errore)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/xml; charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soapenv:Body>\n    <n:notificaPratica xmlns:n=\"http://demo.infocamere.local/\">\n      <codiceFiscale>ERRORE</codiceFiscale>\n      <denominazione>ACME Cinema S.r.l.</denominazione>\n      <tipoPratica>SCIA apertura sala cinematografica</tipoPratica>\n      <nomeFileDocumento>modello.pdf</nomeFileDocumento>\n      <documento>JVBERi0xLjQgZG9jdW1lbnRvIGRlbW8=</documento>\n    </n:notificaPratica>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": { "raw": { "language": "xml" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ws/ProtocolloSUAPWS",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "ws", "ProtocolloSUAPWS" ]
+            },
+            "description": "Esito 99 (cf=ERRORE). Con <documento> vuoto invece l'esito e' 88 (documento mancante)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trigger REST (JSON)",
+      "item": [
+        {
+          "name": "iscrizione - JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/soap-test?cf=RSSMRA80A01H501U",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "soap-test" ],
+              "query": [ { "key": "cf", "value": "RSSMRA80A01H501U" } ]
+            },
+            "description": "Il client Java esegue la chiamata SOAP e ritorna un JSON con requestXml, responseXml, esito, visuraBytes, visuraPreview. Usa cf=ERRORE per l'errore."
+          }
+        },
+        {
+          "name": "notifica - JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/soap-test/notifica?cf=RSSMRA80A01H501U&tipo=SCIA apertura cinema",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "soap-test", "notifica" ],
+              "query": [
+                { "key": "cf", "value": "RSSMRA80A01H501U" },
+                { "key": "tipo", "value": "SCIA apertura cinema" }
+              ]
+            },
+            "description": "Invio pratica; JSON con protocollo, documentoInviatoBytes, ricevuta (visuraBytes/visuraPreview)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download ricevuta (PDF)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/soap-test/ricevuta?cf=RSSMRA80A01H501U",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "soap-test", "ricevuta" ],
+          "query": [ { "key": "cf", "value": "RSSMRA80A01H501U" } ]
+        },
+        "description": "Invia la pratica e restituisce la RICEVUTA come file binario (application/pdf, Content-Disposition: attachment), estratta per CID dalla risposta SOAP multipart. In Postman: 'Save Response > Save to a file'. cf=ERRORE => 422 con messaggio."
+      }
+    }
+  ]
+}

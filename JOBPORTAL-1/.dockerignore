@@ -1,0 +1,10 @@
+# Non copiare nell'immagine: velocizza il build ed evita di portarsi dentro
+# i node_modules compilati per Windows (romperebbero il container Linux).
+node_modules
+build
+.git
+.gitignore
+Dockerfile
+.dockerignore
+npm-debug.log
+.env.local

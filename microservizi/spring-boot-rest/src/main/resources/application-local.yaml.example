@@ -1,0 +1,6 @@
+# Copia come application-local.yaml e inserisci il client secret Google.
+# application-local.yaml è in .gitignore.
+
+oauth:
+  google:
+    client-secret: "INCOLLA-QUI-IL-CLIENT-SECRET"
