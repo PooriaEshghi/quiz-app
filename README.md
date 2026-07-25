@@ -84,15 +84,10 @@ copy JOBPORTAL-1\.env.example JOBPORTAL-1\.env
 
 ## Documentazione
 
-| Doc | Argomento |
-|-----|-----------|
-| [docs/roadmap-frontend-refactor.md](docs/roadmap-frontend-refactor.md) | Refactor FE (httpClient, feature folders) |
-| [docs/roadmap-jwt.md](docs/roadmap-jwt.md) | JWT |
-| [docs/roadmap-spring-ai.md](docs/roadmap-spring-ai.md) | Spring AI / Ollama / semantic |
-| [docs/roadmap-speech-to-text-student.md](docs/roadmap-speech-to-text-student.md) | Speech → student draft |
-| [microservizi/quizapp/docs/roadmap-microservizi.md](microservizi/quizapp/docs/roadmap-microservizi.md) | Split microservizi quiz |
+Le roadmap e i changelog restano **solo in locale** (cartelle `docs/` e `**/docs/` in `.gitignore`, non versionate).
 
-Changelog per sessione in `docs/changelog-*.md`.
+- `docs/` — roadmap JWT, Spring AI, refactor FE, Postman, changelog
+- `microservizi/quizapp/docs/` — roadmap microservizi quiz
 
 ## Porte
 
@@ -118,4 +113,4 @@ git push -u origin main
 ## Licenza / uso
 
 Progetto di **pratica personale**. Credenziali e secret in repo sono solo per demo locale: non riusarli in produzione.
-"# quiz-app" 
+

@@ -96,6 +96,7 @@ replay_pid*
 
 # ----- Docs locali (roadmap, changelog, Postman) — non versionare -----
 /docs/
+**/docs/
 
 # ----- Tooling noise (optional local hooks) -----
 .github/modernize/
