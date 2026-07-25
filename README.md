@@ -118,3 +118,4 @@ git push -u origin main
 ## Licenza / uso
 
 Progetto di **pratica personale**. Credenziali e secret in repo sono solo per demo locale: non riusarli in produzione.
+"# quiz-app" 
