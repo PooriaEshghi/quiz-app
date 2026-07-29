@@ -32,7 +32,7 @@ const Navbar = () => {
           <Button color="inherit" component={Link} to="/students">
             Students
           </Button>
-           <Button color="inherit" component={Link} to="/allQuestions">
+          <Button color="inherit" component={Link} to="/quiz">
             Quiz
           </Button>
 

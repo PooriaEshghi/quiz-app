@@ -1,12 +1,12 @@
-import axios from "axios";
-import { withData } from "./translator";
-
-const baseUrl = "http://localhost:8081";
-
 /**
- * Carica tutte le domande del quiz.
- * @returns {Promise<Object[]>} array di domande (solo payload, non envelope Axios)
+ * @deprecated Prefer import da `features/quiz`.
+ * Re-export di compatibilità.
  */
-export const getQuiz = async () => {
-  return withData(axios.get(`${baseUrl}/question/allQuestions`));
-};
+export {
+  fetchAllQuestions as getQuiz,
+  fetchAllQuestions,
+  fetchQuestionsByCategory,
+  fetchQuestionById,
+  addQuestion,
+  deleteQuestion,
+} from "../features/quiz/api/questionsApi";
