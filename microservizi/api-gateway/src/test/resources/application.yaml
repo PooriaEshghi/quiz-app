@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          enabled: true
+eureka:
+  client:
+    enabled: false
+server:
+  port: 0

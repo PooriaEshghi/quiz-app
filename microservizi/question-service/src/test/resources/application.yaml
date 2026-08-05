@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: question-service
+  profiles:
+    active: test
+  datasource:
+    url: jdbc:h2:mem:questiondb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+    show-sql: false
+
+server:
+  port: 0
+
+# Nei test non serve Eureka
+eureka:
+  client:
+    enabled: false

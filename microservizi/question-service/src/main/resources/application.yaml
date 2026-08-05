@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: question-service
+  datasource:
+    # Stesso Postgres di docker-compose (porta host 5433).
+    # Crea il DB una tantum: CREATE DATABASE questiondb;
+    url: jdbc:postgresql://localhost:5433/questiondb
+    username: postgres
+    password: pooria84
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8082
+
+# Registrazione su Eureka (avvia prima service-registry su :8761)
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# OpenAPI / Swagger UI: http://localhost:8082/swagger-ui.html
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

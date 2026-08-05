@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Route esplicite (path stabili per frontend / Postman)
+          routes:
+            - id: quiz-service
+              uri: lb://QUIZ-SERVICE
+              predicates:
+                - Path=/quiz/**
+            - id: question-service
+              uri: lb://QUESTION-SERVICE
+              predicates:
+                - Path=/question/**
+          # Route automatiche: /quiz-service/** → QUIZ-SERVICE, ecc.
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          # CORS centralizzato (frontend React su :3000)
+          globalcors:
+            cors-configurations:
+              "[/**]":
+                allowedOriginPatterns: "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: false
+
+server:
+  port: 8765
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+# Health per verificare che il gateway sia su
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      access: unrestricted
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.loadbalancer: INFO
